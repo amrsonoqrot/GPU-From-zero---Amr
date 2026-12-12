@@ -1,0 +1,4 @@
+sim/*
+!sim/.gitkeep
+__pycache__/
+*.vcd
