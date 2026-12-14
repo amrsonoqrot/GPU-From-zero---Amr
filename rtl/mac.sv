@@ -27,20 +27,23 @@ module mac #(
   localparam logic signed [ACC_W-1:0] ACC_MAX = {1'b0, {(ACC_W-1){1'b1}}};
   localparam logic signed [ACC_W-1:0] ACC_MIN = {1'b1, {(ACC_W-1){1'b0}}};
 
+  // Reset style (S3 synthesis finding): synchronous, active-low reset on control and
+  // state only. The product register has no reset at all, so synthesis can pack it into
+  // the DSP48E1's internal MREG; DSP registers only support synchronous resets.
+
   // ---------------- stage 1: multiply ----------------
   logic signed [PROD_W-1:0] prod_q;
   logic                     v1, clr1;
-  always_ff @(posedge clk or negedge rst_n) begin
+  always_ff @(posedge clk) begin
     if (!rst_n) begin
-      prod_q <= '0;
-      v1     <= 1'b0;
-      clr1   <= 1'b0;
+      v1   <= 1'b0;
+      clr1 <= 1'b0;
     end else begin
       v1   <= en;
       clr1 <= clr;
-      if (en) prod_q <= a * b;
     end
   end
+  always_ff @(posedge clk) if (en) prod_q <= a * b;   // data: no reset
 
   // ---------------- stage 2: accumulate + saturate ----------------
   // One guard bit so an overflow of the ACC_W-bit add is visible.
@@ -50,7 +53,7 @@ module mac #(
     sum  = base + {{(ACC_W+1-PROD_W){prod_q[PROD_W-1]}}, prod_q};
   end
 
-  always_ff @(posedge clk or negedge rst_n) begin
+  always_ff @(posedge clk) begin
     if (!rst_n) begin
       acc <= '0;
       sat <= 1'b0;

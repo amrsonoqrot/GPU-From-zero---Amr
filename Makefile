@@ -28,5 +28,8 @@ lint:
 	verilator --lint-only -Wall rtl/mac.sv
 	verilator --lint-only -Wall --top-module pe rtl/mac.sv rtl/pe.sv
 
+synth:
+	scripts/synth_report.sh
+
 clean:
 	rm -rf sim/*.vvp sim/*.vcd sim/*.log sim/*_vectors.txt

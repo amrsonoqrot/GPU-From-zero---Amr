@@ -5,7 +5,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y iverilog verilator
+      - run: sudo apt-get update && sudo apt-get install -y iverilog verilator yosys
       - run: make lint
       - run: make test
       - run: make clean && make test SEED=42
+      - run: make synth

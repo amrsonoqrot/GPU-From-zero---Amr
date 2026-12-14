@@ -27,18 +27,19 @@ module pe #(
   output logic                    sat
 );
   // forwarding registers: one cycle per hop, this is what makes the array "systolic"
-  always_ff @(posedge clk or negedge rst_n) begin
+  // control is reset (synchronously); data is not, it is ignored until valid says so
+  always_ff @(posedge clk) begin
     if (!rst_n) begin
-      a_out     <= '0;
-      b_out     <= '0;
       valid_out <= 1'b0;
       clr_out   <= 1'b0;
     end else begin
-      a_out     <= a_in;
-      b_out     <= b_in;
       valid_out <= valid_in;
       clr_out   <= clr_in;
     end
+  end
+  always_ff @(posedge clk) begin
+    a_out <= a_in;
+    b_out <= b_in;
   end
 
   mac #(.IN_W(IN_W), .ACC_W(ACC_W)) u_mac (
