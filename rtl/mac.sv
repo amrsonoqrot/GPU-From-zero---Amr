@@ -48,10 +48,8 @@ module mac #(
   // ---------------- stage 2: accumulate + saturate ----------------
   // One guard bit so an overflow of the ACC_W-bit add is visible.
   logic signed [ACC_W:0] base, sum;
-  always_comb begin
-    base = clr1 ? '0 : {acc[ACC_W-1], acc};
-    sum  = base + {{(ACC_W+1-PROD_W){prod_q[PROD_W-1]}}, prod_q};
-  end
+  assign base = clr1 ? '0 : {acc[ACC_W-1], acc};
+  assign sum  = base + {{(ACC_W+1-PROD_W){prod_q[PROD_W-1]}}, prod_q};
 
   always_ff @(posedge clk) begin
     if (!rst_n) begin

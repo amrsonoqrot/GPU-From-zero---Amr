@@ -19,6 +19,19 @@ Same tests pass on every version (`make test`, seeds 1 and 42).
 |-------|---------|----|-----|
 | mac | 1 | 35 | 64 |
 | pe  | 1 | 67 | 64 |
+| systolic_array 4x4 | 16 | 862 | 1,024 |
+| systolic_array 8x8 | 64 | 3,934 (+96 SRL16E) | 4,096 |
 
-Board budget (XC7A35T): 90 DSP48E1, 41,600 FF, 20,800 LUT. A 4x4 array of PEs is about 16 DSPs and
-~1k LUTs by these numbers, so there is room for a bigger array later; DSPs run out first (90 max).
+## S5: how big can the array get?
+
+| Array | DSP48E1 (of 90) | FF (of 41,600) | LUT (of 20,800) |
+|-------|-----------------|----------------|-----------------|
+| 4x4 | 16 (18%) | 862 (2%) | 1,024 (5%) |
+| 8x8 | 64 (71%) | 3,934 (9%) | 4,096 (20%) |
+| 9x9 (projected, not built) | 81 (90%) | | |
+
+DSPs run out first: 9x9 = 81 is the largest square array that fits the 90 DSPs, before memory,
+controller and UART take their share. LUTs are dominated by the saturation logic (64 per PE).
+Flip-flops per PE drop below 67 in the array because the right and bottom edge PEs' unused outputs
+are optimised away.
+

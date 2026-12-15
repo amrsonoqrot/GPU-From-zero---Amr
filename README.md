@@ -8,8 +8,8 @@ Every block ships with a Python golden model and a self-checking, constrained-ra
 |-----------|--------|
 | M0 Foundation + MAC unit | ✅ passing in simulation |
 | M1 Processing element + synthesis check | ✅ passing in simulation, synthesised with Yosys |
-| M2 4x4 systolic array | next |
-| M3 Memory buffers | planned |
+| M2 Systolic array (4x4, sizes 2..8 tested) | ✅ passing in simulation, synthesised with Yosys |
+| M3 Memory buffers | next |
 | M4 Controller + first full matrix | planned |
 | M5 UART host link (first run on the board) | planned |
 | M6 Measured performance | planned |
@@ -19,6 +19,8 @@ Every block ships with a Python golden model and a self-checking, constrained-ra
 |-------|-------------|------------|---------|----|-----|
 | MAC (Q8.8, saturating) | 21,435 | 0 | 1 | 35 | 64 |
 | Processing element | 14,319 | 0 | 1 | 67 | 64 |
+| Systolic array 4x4 | 200 matmuls | 0 | 16 | 862 | 1,024 |
+| Systolic array 8x8 | 100 matmuls | 0 | 64 | 3,934 | 4,096 |
 
 Resource numbers are Yosys estimates for the Artix-7 ([details](docs/results/SYNTH.md)). No clock speed
 is claimed until Vivado timing is run. Nothing has run on the board yet.
@@ -28,6 +30,7 @@ is claimed until Vivado timing is run. Nothing has run on the board yet.
 sudo apt-get install iverilog verilator   # once
 make test
 make lint
+make sweep   # array test at every size 2x2..8x8
 make synth   # needs yosys
 ```
 

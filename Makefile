@@ -3,7 +3,7 @@ SEED ?= 1
 IVERILOG = iverilog -g2012 -Wall
 PY = python3
 
-.PHONY: test test_mac test_pe test_array lint synth clean
+.PHONY: test test_mac test_pe test_array sweep lint synth clean
 test: test_mac test_pe test_array
 
 sim/mac_vectors.txt: sw/golden/gen_mac_vectors.py sw/golden/fixed_point.py
@@ -31,6 +31,17 @@ test_array:
 	$(IVERILOG) -Ptb_array.N=4 -o sim/tb_array_4.vvp $(ARRAY_SRC) tb/tb_array.sv
 	vvp -n sim/tb_array_4.vvp +VEC=sim/array_vectors_4.txt | tee sim/tb_array_4.log
 	@grep -q "^PASS tb_array" sim/tb_array_4.log
+
+# S5: run the array test at every size from 2x2 to 8x8
+sweep:
+	@mkdir -p sim
+	@for n in 2 3 4 5 6 7 8; do \
+	  $(PY) sw/golden/gen_array_vectors.py sim/array_vectors_$$n.txt $$n $(SEED) 100 > sim/gen_array_$$n.log || exit 1; \
+	  $(IVERILOG) -Ptb_array.N=$$n -o sim/tb_array_$$n.vvp $(ARRAY_SRC) tb/tb_array.sv || exit 1; \
+	  vvp -n sim/tb_array_$$n.vvp +VEC=sim/array_vectors_$$n.txt > sim/tb_array_$$n.log; \
+	  grep "^\[tb_array\]" sim/tb_array_$$n.log; \
+	  grep -q "^PASS tb_array" sim/tb_array_$$n.log || exit 1; \
+	done; echo "PASS sweep N=2..8"
 
 lint:
 	verilator --lint-only -Wall rtl/mac.sv

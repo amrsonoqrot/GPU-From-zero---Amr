@@ -9,4 +9,5 @@ jobs:
       - run: make lint
       - run: make test
       - run: make clean && make test SEED=42
+      - run: make sweep
       - run: make synth
