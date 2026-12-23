@@ -2,6 +2,8 @@
 
 Usage: python3 gen_array_vectors.py OUT_FILE N [SEED] [N_TESTS]
 Lines:
+  T o_00 .. o_{N-1,N-1}                 first line: edges after a slice until PE(i,j) adds it
+                                        (from array_timing.py, the cycle-accurate model)
   S v c a_0 .. a_{N-1} b_0 .. b_{N-1}   one input slice per cycle (hex)
   C c_00 .. c_{N-1,N-1} s_00 .. s_{N-1,N-1}   expected results (wait, then check)
 """
@@ -11,6 +13,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fixed_point import MacModel  # noqa: E402
+from array_timing import latency_table  # noqa: E402
 
 CORNERS = [0x7FFF, 0x8000, 0x0000, 0x0001, 0xFFFF, 0x0100, 0xFF00]
 
@@ -42,7 +45,7 @@ def main():
     seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
     n_tests = int(sys.argv[4]) if len(sys.argv) > 4 else 200
     rng = random.Random(seed * 1000 + n)
-    lines = []
+    lines = ["T " + " ".join(str(v) for row in latency_table(n) for v in row)]
     cov = {m: 0 for m in ["full", "small", "corner", "saturate", "identity", "zero"]}
     cov.update({"k_eq_1": 0, "k_gt_2n": 0, "bubbles": 0, "any_sat": 0, "no_bubble_test": 0})
 

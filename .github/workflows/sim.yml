@@ -10,4 +10,6 @@ jobs:
       - run: make test
       - run: make clean && make test SEED=42
       - run: make sweep
+      - run: make timing
+      - run: make waves
       - run: make synth
